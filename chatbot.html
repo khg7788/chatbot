@@ -9,7 +9,7 @@
       --bg: #070b14;
       --bg-glow-1: rgba(59, 130, 246, 0.12);
       --bg-glow-2: rgba(16, 185, 129, 0.08);
-      --surface: rgba(17, 24, 39, 0.82);
+      --surface: rgba(17, 24, 39, 0.92);
       --surface-solid: #111827;
       --surface-2: rgba(30, 41, 59, 0.72);
       --border: rgba(148, 163, 184, 0.16);
@@ -19,7 +19,6 @@
       --accent: #3b82f6;
       --accent-hover: #2563eb;
       --green: #10b981;
-      --orange: #f59e0b;
       --red: #ef4444;
       --user-grad: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
     }
@@ -118,8 +117,7 @@
 
     /* Settings Drawer */
     #settingsPanel {
-      background: rgba(15, 23, 42, 0.94);
-      backdrop-filter: blur(12px);
+      background: rgba(15, 23, 42, 0.96);
       border-bottom: 1px solid var(--border);
       padding: 14px 22px;
       display: none;
@@ -152,7 +150,7 @@
       display: flex;
       flex-direction: column;
       gap: 20px;
-      scroll-behavior: smooth;
+      overflow-anchor: auto;
     }
 
     .msg-wrap {
@@ -162,10 +160,10 @@
       display: flex;
       flex-direction: column;
       gap: 7px;
-      animation: fadeUp 0.2s ease-out;
+      animation: fadeUp 0.18s ease-out;
     }
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(5px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
@@ -197,25 +195,10 @@
       border-radius: 50%;
       background: currentColor;
     }
-    .model-tag.provider-gemini {
-      color: #93c5fd;
-      background: rgba(59, 130, 246, 0.14);
-      border-color: rgba(59, 130, 246, 0.35);
-    }
-    .model-tag.provider-groq {
-      color: #fdba74;
-      background: rgba(249, 115, 22, 0.14);
-      border-color: rgba(249, 115, 22, 0.35);
-    }
-    .model-tag.provider-nvidia {
-      color: #a3e635;
-      background: rgba(132, 204, 22, 0.14);
-      border-color: rgba(132, 204, 22, 0.35);
-    }
     .model-tag.provider-error {
-      color: #fca5a5;
-      background: rgba(239, 68, 68, 0.14);
-      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5 !important;
+      background: rgba(239, 68, 68, 0.14) !important;
+      border-color: rgba(239, 68, 68, 0.4) !important;
     }
 
     /* Bubbles */
@@ -235,8 +218,7 @@
       white-space: pre-wrap;
     }
     .assistant .bubble {
-      background: var(--surface);
-      backdrop-filter: blur(8px);
+      background: var(--surface-solid);
       border: 1px solid var(--border);
       border-bottom-left-radius: 4px;
     }
@@ -354,6 +336,8 @@
       border-top: 1px dashed var(--border);
       padding-top: 8px;
       color: #cbd5e1;
+      max-height: 360px;
+      overflow-y: auto;
     }
 
     /* Meta Row */
@@ -422,7 +406,7 @@
       justify-content: center;
     }
     .chip {
-      background: var(--surface);
+      background: var(--surface-solid);
       border: 1px solid var(--border);
       color: #cbd5e1;
       padding: 8px 14px;
@@ -440,8 +424,7 @@
     /* Input Area */
     .input-area {
       padding: 12px 18px 18px;
-      background: linear-gradient(to top, rgba(7, 11, 20, 0.96), rgba(7, 11, 20, 0.72));
-      backdrop-filter: blur(12px);
+      background: linear-gradient(to top, rgba(7, 11, 20, 0.98), rgba(7, 11, 20, 0.78));
       border-top: 1px solid var(--border);
       flex-shrink: 0;
     }
@@ -524,7 +507,7 @@
   <div id="settingsPanel">
     <div class="field">
       <label>Endpoint URL</label>
-      <input id="cfgUrl" value="http://llmproxy.mococo.co.kr:25000/v1/chat/completions" />
+      <input id="cfgUrl" value="https://llmproxy.mococo.co.kr:25000/v1/chat/completions" />
     </div>
     <div class="field" style="max-width: 220px;">
       <label>Model</label>
@@ -636,12 +619,12 @@
 
     sendBtn.onclick = sendMessage;
 
-	function scrollToBottom(force = false) {
-	  const nearBottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 120;
-	  if (force || nearBottom) {
-		chat.scrollTop = chat.scrollHeight;
-	  }
-	}
+    function scrollToBottom(force = false) {
+      const nearBottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 120;
+      if (force || nearBottom) {
+        chat.scrollTop = chat.scrollHeight;
+      }
+    }
 
     function escapeHtml(str) {
       return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -687,16 +670,16 @@
       });
     };
 
-    function applyProviderClass(el, providerText) {
-		if (!providerText) return;
-		  let hash = 0;
-		  for (let i = 0; i < providerText.length; i++) {
-			hash = providerText.charCodeAt(i) + ((hash << 5) - hash);
-		  }
-		  const hue = Math.abs(hash) % 360;
-		  el.style.color = `hsl(${hue}, 80%, 75%)`;
-		  el.style.background = `hsla(${hue}, 70%, 50%, 0.14)`;
-		  el.style.borderColor = `hsla(${hue}, 70%, 55%, 0.35)`;
+    function applyProviderColor(el, providerText) {
+      if (!providerText) return;
+      let hash = 0;
+      for (let i = 0; i < providerText.length; i++) {
+        hash = providerText.charCodeAt(i) + ((hash << 5) - hash);
+      }
+      const hue = Math.abs(hash) % 360;
+      el.style.color = `hsl(${hue}, 80%, 75%)`;
+      el.style.background = `hsla(${hue}, 70%, 50%, 0.14)`;
+      el.style.borderColor = `hsla(${hue}, 70%, 55%, 0.35)`;
     }
 
     function addUserBubble(text) {
@@ -708,7 +691,7 @@
       bubble.textContent = text;
       wrap.appendChild(bubble);
       chat.appendChild(wrap);
-      scrollToBottom();
+      scrollToBottom(true);
     }
 
     function createAssistantContainer(requestedModel) {
@@ -751,7 +734,7 @@
       wrap.appendChild(bubble);
       wrap.appendChild(metaRow);
       chat.appendChild(wrap);
-      scrollToBottom();
+      scrollToBottom(true);
 
       return { modelTag, reasoningDetails, rBody, bubble, meta, copyBtn };
     }
@@ -813,6 +796,24 @@
           const reader = res.body.getReader();
           const decoder = new TextDecoder("utf-8");
           let buffer = "";
+          let rafPending = false;
+
+          const scheduleRender = () => {
+            if (rafPending) return;
+            rafPending = true;
+            requestAnimationFrame(() => {
+              rafPending = false;
+              if (fullReasoning) {
+                ui.reasoningDetails.style.display = "block";
+                ui.rBody.textContent = fullReasoning;
+              }
+              if (fullContent) {
+                ui.bubble.style.whiteSpace = "pre-wrap";
+                ui.bubble.textContent = fullContent;
+              }
+              scrollToBottom();
+            });
+          };
 
           while (true) {
             const { value, done } = await reader.read();
@@ -831,33 +832,32 @@
                 if (!modelUpdated && (json.model || json.extra_fields?.provider)) {
                   const info = parseModelInfo(json, requestedModel);
                   ui.modelTag.textContent = info.label;
-                  applyProviderClass(ui.modelTag, info.provider);
+                  applyProviderColor(ui.modelTag, info.provider);
                   modelUpdated = true;
                 }
                 const delta = json.choices?.[0]?.delta || {};
                 const rDelta = delta.reasoning_content || delta.reasoning || "";
                 const cDelta = delta.content || "";
-                if (rDelta) {
-                  fullReasoning += rDelta;
-                  ui.reasoningDetails.style.display = "block";
-                  ui.rBody.textContent = fullReasoning;
-                }
-                if (cDelta) {
-                  fullContent += cDelta;
-                  ui.bubble.innerHTML = renderMarkdown(fullContent);
-                }
+                if (rDelta) fullReasoning += rDelta;
+                if (cDelta) fullContent += cDelta;
+                if (rDelta || cDelta) scheduleRender();
                 if (json.usage) usageInfo = json.usage;
-                scrollToBottom();
               } catch (_) {}
             }
           }
+
+          ui.bubble.style.whiteSpace = "";
+          if (fullReasoning) {
+            ui.reasoningDetails.style.display = "block";
+            ui.rBody.textContent = fullReasoning;
+          }
+          ui.bubble.innerHTML = fullContent ? renderMarkdown(fullContent) : "(빈 응답)";
           if (!modelUpdated) ui.modelTag.textContent = requestedModel;
-          if (!fullContent) ui.bubble.textContent = "(빈 응답)";
         } else {
           const json = await res.json();
           const info = parseModelInfo(json, requestedModel);
           ui.modelTag.textContent = info.label;
-          applyProviderClass(ui.modelTag, info.provider);
+          applyProviderColor(ui.modelTag, info.provider);
           const msg = json.choices?.[0]?.message || {};
           fullContent = msg.content || "";
           fullReasoning = msg.reasoning_content || msg.reasoning || "";
