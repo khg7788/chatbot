@@ -538,7 +538,7 @@
 
   <main id="chat">
     <div class="welcome" id="welcome">
-      <div class="welcome-badge">Auto Routing Ready · Gemini / Groq / Nvidia NIM</div>
+      <div class="welcome-badge">Auto LLM Routing Ready</div>
       <h2>무엇을 도와드릴까요?</h2>
       <p>요청마다 Bifrost 라우터가 선택한 공급자·모델과 추론 과정, 응답 속도(tok/s)를 실시간으로 확인할 수 있습니다.</p>
       <div class="quick-prompts">
@@ -636,9 +636,12 @@
 
     sendBtn.onclick = sendMessage;
 
-    function scrollToBottom() {
-      chat.scrollTop = chat.scrollHeight;
-    }
+	function scrollToBottom(force = false) {
+	  const nearBottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 120;
+	  if (force || nearBottom) {
+		chat.scrollTop = chat.scrollHeight;
+	  }
+	}
 
     function escapeHtml(str) {
       return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -685,11 +688,15 @@
     };
 
     function applyProviderClass(el, providerText) {
-      el.classList.remove("provider-gemini", "provider-groq", "provider-nvidia", "provider-error");
-      const p = (providerText || "").toLowerCase();
-      if (p.includes("gemini")) el.classList.add("provider-gemini");
-      else if (p.includes("groq")) el.classList.add("provider-groq");
-      else if (p.includes("nvidia")) el.classList.add("provider-nvidia");
+		if (!providerText) return;
+		  let hash = 0;
+		  for (let i = 0; i < providerText.length; i++) {
+			hash = providerText.charCodeAt(i) + ((hash << 5) - hash);
+		  }
+		  const hue = Math.abs(hash) % 360;
+		  el.style.color = `hsl(${hue}, 80%, 75%)`;
+		  el.style.background = `hsla(${hue}, 70%, 50%, 0.14)`;
+		  el.style.borderColor = `hsla(${hue}, 70%, 55%, 0.35)`;
     }
 
     function addUserBubble(text) {
